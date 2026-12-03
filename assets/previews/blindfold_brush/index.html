@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blindfold Brush</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app">
+      <section id="mainMenu" class="main-menu" aria-labelledby="mainTitle">
+        <div>
+          <p class="eyebrow">Private drawing rooms</p>
+          <h1 id="mainTitle">Blindfold Brush</h1>
+          <p>Enter your name, then create a new room or join your friends.</p>
+        </div>
+
+        <div class="room-controls">
+          <label for="nicknameInput">Your name</label>
+          <input id="nicknameInput" type="text" maxlength="18" value="Player" autocomplete="nickname">
+
+          <div class="button-row">
+            <button id="createRoomButton" type="button">Create a Room</button>
+            <button id="joinRoomButton" type="button">Join a Room</button>
+          </div>
+
+          <div id="createRoomPanel" class="join-room-panel" hidden>
+            <fieldset class="round-length-fieldset">
+              <legend>Time to guess</legend>
+              <div id="roundLengthOptions" class="round-length-options"></div>
+            </fieldset>
+          </div>
+
+          <div id="joinRoomPanel" class="join-room-panel" hidden>
+            <label for="roomCodeInput">Room code</label>
+            <div class="join-code-row">
+              <input id="roomCodeInput" type="text" maxlength="4" placeholder="ABCD" autocomplete="off">
+              <button id="confirmJoinRoomButton" type="button">Enter</button>
+              <button id="cancelJoinRoomButton" class="secondary-button" type="button">Back</button>
+            </div>
+          </div>
+
+          <p id="roomMessage" role="status"></p>
+        </div>
+      </section>
+
+      <section id="gameArea" class="game-area" aria-label="Gameplay area" hidden>
+        <header class="game-header">
+          <div>
+            <h2>Blindfold Brush</h2>
+          </div>
+
+          <div class="game-header-actions">
+            <div class="room-code-badge" aria-label="Current room code">
+              <span>Room code</span>
+              <strong id="activeRoomCode">----</strong>
+              <button id="copyRoomCodeButton" class="copy-room-code-button" type="button" aria-label="Copy room code">⧉</button>
+            </div>
+
+            <div class="round-status" aria-label="Round timer">
+              <strong>--:--</strong>
+            </div>
+
+            <button id="leaveRoomButton" class="leave-room-button" type="button">Leave Room</button>
+          </div>
+        </header>
+
+        <div class="gameplay-layout">
+          <aside class="panel leaderboard-panel" aria-labelledby="leaderboardTitle">
+            <div class="panel-heading">
+              <p class="eyebrow">Scores</p>
+              <h2 id="leaderboardTitle">Leaderboard</h2>
+            </div>
+
+            <ol class="leaderboard-list"></ol>
+          </aside>
+
+          <section class="drawing-panel" aria-label="Drawing area">
+            <div id="promptCard" class="prompt-card" hidden>
+              <div>
+                <p id="promptLabel" class="eyebrow">Choose a word</p>
+                <strong id="promptHint" aria-live="polite"></strong>
+              </div>
+              <div id="promptOptions" class="prompt-options"></div>
+            </div>
+
+            <div class="canvas-stage">
+              <canvas id="drawingCanvas" width="900" height="560" aria-label="Drawing canvas"></canvas>
+            </div>
+
+            <section class="toolbar" aria-label="Drawing tools" hidden>
+              <div class="controls" role="toolbar" aria-label="Drawing tools">
+                <div class="paint-supplies">
+                  <div class="color-palette" aria-label="Brush colors">
+                    <button class="color-swatch" type="button" data-color="#ef4444" style="--swatch: #ef4444;" aria-label="Red"></button>
+                    <button class="color-swatch" type="button" data-color="#f97316" style="--swatch: #f97316;" aria-label="Orange"></button>
+                    <button class="color-swatch" type="button" data-color="#facc15" style="--swatch: #facc15;" aria-label="Yellow"></button>
+                    <button class="color-swatch" type="button" data-color="#16a34a" style="--swatch: #16a34a;" aria-label="Green"></button>
+                    <button class="color-swatch" type="button" data-color="#06b6d4" style="--swatch: #06b6d4;" aria-label="Cyan"></button>
+                    <button class="color-swatch is-active" type="button" data-color="#2563eb" style="--swatch: #2563eb;" aria-label="Blue"></button>
+                    <button class="color-swatch" type="button" data-color="#4f46e5" style="--swatch: #4f46e5;" aria-label="Indigo"></button>
+                    <button class="color-swatch" type="button" data-color="#9333ea" style="--swatch: #9333ea;" aria-label="Violet"></button>
+                    <button class="color-swatch" type="button" data-color="#1f2937" style="--swatch: #1f2937;" aria-label="Charcoal"></button>
+                  </div>
+
+                  <div class="tool-group" aria-label="Tools">
+                    <button class="tool-button is-active" type="button" data-tool="pen" aria-label="Pen" aria-pressed="true">
+                      <img src="pen-icon.svg" alt="" draggable="false">
+                    </button>
+                    <button class="tool-button" type="button" data-tool="eraser" aria-label="Eraser" aria-pressed="false">
+                      <img src="eraser-icon.svg" alt="" draggable="false">
+                    </button>
+                  </div>
+                </div>
+
+                <label for="brushSize">Size</label>
+                <input id="brushSize" type="range" min="2" max="40" value="8">
+
+                <button id="undoCanvas" type="button">Undo</button>
+                <button id="clearCanvas" type="button">Clear</button>
+              </div>
+            </section>
+          </section>
+
+          <aside class="panel chat-panel" aria-labelledby="chatTitle">
+            <div class="panel-heading">
+              <p class="eyebrow">Live guesses</p>
+              <h2 id="chatTitle">Chat</h2>
+            </div>
+
+            <div class="chat-messages" aria-live="polite"></div>
+
+            <form id="chatForm" class="chat-form">
+              <label for="guessInput">Message</label>
+              <div class="chat-input-row">
+                <input id="guessInput" type="text" placeholder="Type a guess">
+                <button type="submit">Send</button>
+              </div>
+            </form>
+          </aside>
+        </div>
+
+        <section id="roundResultsOverlay" class="round-results-overlay" hidden aria-live="polite">
+          <div class="round-results-card">
+            <p id="roundResultsStatus" class="eyebrow"></p>
+            <h2>The word was <strong id="roundResultsPrompt"></strong></h2>
+            <ul id="roundResultsList" class="round-results-list"></ul>
+            <div class="round-results-drawing">
+              <img id="roundResultsDrawing" width="900" height="560" alt="Completed round drawing" hidden>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Firebase browser scripts (online rooms) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="network.js"></script>
+    <script src="rooms.js"></script>
+    <script src="scoring.js"></script>
+    <script>
+      const roomApi = window.BlindfoldBrushRooms;
+      const mainMenu = document.querySelector("#mainMenu");
+      const gameArea = document.querySelector("#gameArea");
+      const nicknameInput = document.querySelector("#nicknameInput");
+      const roomCodeInput = document.querySelector("#roomCodeInput");
+      const createRoomButton = document.querySelector("#createRoomButton");
+      const joinRoomButton = document.querySelector("#joinRoomButton");
+      const joinRoomPanel = document.querySelector("#joinRoomPanel");
+      const confirmJoinRoomButton = document.querySelector("#confirmJoinRoomButton");
+      const cancelJoinRoomButton = document.querySelector("#cancelJoinRoomButton");
+      const leaveRoomButton = document.querySelector("#leaveRoomButton");
+      const roomMessage = document.querySelector("#roomMessage");
+      const chatForm = document.querySelector("#chatForm");
+      const chatMessages = document.querySelector(".chat-messages");
+      const guessInput = document.querySelector("#guessInput");
+      const roundStatus = document.querySelector(".round-status");
+      const timerDisplay = document.querySelector(".round-status strong");
+      const leaderboardList = document.querySelector(".leaderboard-list");
+      const activeRoomCode = document.querySelector("#activeRoomCode");
+      const copyRoomCodeButton = document.querySelector("#copyRoomCodeButton");
+      const promptCard = document.querySelector("#promptCard");
+      const promptLabel = document.querySelector("#promptLabel");
+      const promptHint = document.querySelector("#promptHint");
+      const promptOptions = document.querySelector("#promptOptions");
+      const roundResultsOverlay = document.querySelector("#roundResultsOverlay");
+      const roundResultsPrompt = document.querySelector("#roundResultsPrompt");
+      const roundResultsList = document.querySelector("#roundResultsList");
+      const currentRoomKey = "blindfold-brush-current-room";
+      const currentPlayerKey = "blindfold-brush-current-player";
+      const createRoomPanel = document.querySelector("#createRoomPanel");
+      const roundLengthOptions = document.querySelector("#roundLengthOptions");
+      const roundResultsStatus = document.querySelector("#roundResultsStatus");
+      const roundResultsDrawing = document.querySelector("#roundResultsDrawing");
+      const resultsLengthSeconds = 5;
+      const artistPointsPerCorrectGuess = window.BlindfoldBrushScoringSettings?.artistPointsPerCorrectGuess || 20;
+      const promptPool = [
+        "Apple", "Ball", "Boat", "Book", "Bus", "Cake", "Car", "Cat", "Cloud", "Crown",
+        "Dog", "Door", "Duck", "Eye", "Fish", "Flower", "Fork", "Hat", "House", "Key",
+        "Moon", "Mug", "Pencil", "Pizza", "Rainbow", "Shoe", "Star", "Sun", "Tree", "Train",
+        "Umbrella", "Whale", "Bicycle", "Butterfly", "Camera", "Castle", "Chicken", "Clock",
+        "Cupcake", "Dinosaur", "Donut", "Dragon", "Elephant", "Firework", "Guitar", "Helicopter",
+        "Ice cream", "Jacket", "Lighthouse", "Mermaid", "Octopus", "Parachute", "Penguin", "Rocket",
+        "Sandwich", "Snowman", "Telescope", "Toothbrush", "Volcano", "Windmill", "Wizard", "Backpack",
+        "Campfire", "Compass", "Easel", "Feather", "Galaxy", "Ghost", "Magnet", "Mountain", "Robot",
+        "Satellite", "Scarecrow", "Treasure chest", "Anchor", "Aquarium", "Astronaut", "Barn", "Bridge",
+        "Cabin", "Cactus", "Candle", "Carousel", "Chameleon", "Chef", "Chimney", "Cookie", "Dolphin",
+        "Drum", "Ferris wheel", "Fireplace", "Flamingo", "Fountain", "Globe", "Kangaroo", "Kite", "Ladder",
+        "Lantern", "Piano", "Pirate", "Puzzle", "Shark", "Skis", "Swing", "Tiger", "Tractor", "Trumpet",
+        "Turtle", "Violin",
+      ];
+
+      let roomManager = null;
+      let currentPlayer = null;
+      let activeRoom = null;
+      let currentRoomCode = null;
+      let stopWatchingRoom = null;
+      let stopPresence = null;
+      let timerId = null;
+      let timerTarget = null;
+      let localDrawingRound = null;
+      let previewResultsEnd = null;
+      let transitionInProgress = false;
+      let resultsHideTimer = null;
+      let renderedChatSignature = "";
+      let drawingSyncQueue = Promise.resolve();
+
+      function showRoomMessage(message) {
+        roomMessage.textContent = message;
+      }
+
+      async function copyRoomCode() {
+        const code = activeRoomCode.textContent.trim();
+
+        if (!code || code === "----") {
+          return;
+        }
+
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(code);
+          } else {
+            const helper = document.createElement("textarea");
+            helper.value = code;
+            helper.setAttribute("readonly", "");
+            helper.style.position = "fixed";
+            helper.style.opacity = "0";
+            document.body.append(helper);
+            helper.select();
+            document.execCommand("copy");
+            helper.remove();
+          }
+
+          copyRoomCodeButton.textContent = "✓";
+          window.setTimeout(() => { copyRoomCodeButton.textContent = "⧉"; }, 1400);
+        } catch (error) {
+          copyRoomCodeButton.textContent = "!";
+          window.setTimeout(() => { copyRoomCodeButton.textContent = "⧉"; }, 1400);
+        }
+      }
+
+      function showJoinRoomPanel() {
+        mainMenu.classList.add("is-joining");
+        joinRoomPanel.hidden = false;
+        showRoomMessage("");
+        roomCodeInput.focus();
+      }
+
+      function hideJoinRoomPanel() {
+        mainMenu.classList.remove("is-joining");
+        joinRoomPanel.hidden = true;
+        roomCodeInput.value = "";
+      }
+
+      function setButtonsBusy(isBusy) {
+        createRoomButton.disabled = isBusy;
+        joinRoomButton.disabled = isBusy;
+        confirmJoinRoomButton.disabled = isBusy;
+        roundLengthOptions.querySelectorAll("button").forEach((button) => { button.disabled = isBusy; });
+      }
+
+      function createLocalPlayer() {
+        const savedPlayer = window.localStorage.getItem(currentPlayerKey);
+        return savedPlayer ? JSON.parse(savedPlayer) : { id: roomApi.createPlayerId(), nickname: "Player" };
+      }
+
+      function getCurrentPlayer() {
+        currentPlayer.nickname = nicknameInput.value.trim() || "Player";
+        window.localStorage.setItem(currentPlayerKey, JSON.stringify(currentPlayer));
+        return currentPlayer;
+      }
+
+      function getActivePlayers(room) {
+        return (room.players || []).filter((player) => player.isActive);
+      }
+
+      function getArtist(room) {
+        const artistId = room.currentArtistId || room.hostId;
+        const players = getActivePlayers(room);
+        if (room.selectedPrompt) return room.players.find((player) => player.id === artistId) || null;
+        return players.find((player) => player.id === artistId) || players[0] || null;
+      }
+
+      function makePromptOptions(excludedPrompts = []) {
+        const excluded = new Set(excludedPrompts);
+        const availablePrompts = promptPool.filter((prompt) => !excluded.has(prompt));
+        const promptSource = availablePrompts.length >= 3 ? availablePrompts : promptPool;
+        return [...promptSource].sort(() => Math.random() - 0.5).slice(0, 3);
+      }
+
+      function getPromptExclusions(room) {
+        const history = [...new Set(getList(room.promptHistory).filter((prompt) => promptPool.includes(prompt)))];
+
+        if (history.length >= promptPool.length - 2) {
+          return [room.selectedPrompt];
+        }
+
+        return history;
+      }
+
+      function getMessages(room) {
+        return Array.isArray(room.messages) ? room.messages : Object.values(room.messages || {});
+      }
+
+      function getList(value) {
+        return Array.isArray(value) ? value : Object.values(value || {});
+      }
+
+      function getRoundLength(room) {
+        return room.roundLengthSeconds || roomApi.DEFAULT_ROUND_LENGTH;
+      }
+
+      async function updateRoom(room) {
+        return roomManager.update({ ...room, updatedAt: Date.now() });
+      }
+
+      async function makeLiveRoom(room) {
+        if (room.phase === roomApi.ROOM_PHASES.inGame && (room.selectedPrompt || room.resultsEndsAt || (room.currentArtistId && getList(room.promptOptions).length >= 3))) {
+          return room;
+        }
+
+        const artist = getActivePlayers(room).find((player) => player.id === room.hostId) || getActivePlayers(room)[0];
+        return updateRoom({
+          ...room,
+          phase: roomApi.ROOM_PHASES.inGame,
+          currentArtistId: artist?.id || null,
+          promptOptions: makePromptOptions(),
+          selectedPrompt: null,
+          roundStartedAt: null,
+          roundEndsAt: null,
+          resultsEndsAt: null,
+          correctGuessers: [],
+          drawingDataUrl: null,
+          roundPoints: [],
+          roundResult: null,
+        });
+      }
+
+      function renderLeaderboard(room) {
+        const scores = room.scores || {};
+        const players = getActivePlayers(room).sort((first, second) => (scores[second.id] || 0) - (scores[first.id] || 0));
+        const artist = getArtist(room);
+        leaderboardList.replaceChildren();
+
+        players.forEach((player, index) => {
+          const row = document.createElement("li");
+          const info = document.createElement("span");
+          const rank = document.createElement("span");
+          const name = document.createElement("strong");
+          const marker = document.createElement("span");
+          const score = document.createElement("span");
+          const isArtist = artist?.id === player.id;
+
+          row.className = `leaderboard-player${isArtist ? " is-artist" : ""}`;
+          info.className = "player-info";
+          rank.className = "rank";
+          rank.textContent = `${index + 1}.`;
+          name.textContent = player.nickname;
+          marker.className = "artist-marker";
+          marker.textContent = "🖌️";
+          marker.hidden = !isArtist;
+          score.className = "player-score";
+          score.textContent = String(scores[player.id] || 0);
+          info.append(rank, name, marker);
+          row.append(info, score);
+          leaderboardList.append(row);
+        });
+      }
+
+      function renderRoomChat(room) {
+        const messages = getMessages(room).filter((message) =>
+          !(message.type === "system" && message.id?.startsWith("round-ended-") &&
+            message.text === "Everyone guessed correctly!")
+        );
+        const roundStart = room.chatRoundStartedAt || room.roundStartedAt;
+        const isRoundActive = Boolean(room.roundStartedAt && room.selectedPrompt && !room.resultsEndsAt);
+        const endDividerId = `round-end-divider-${roundStart}`;
+        const currentEndDividerId = !isRoundActive && messages.some((message) => message.id === endDividerId)
+          ? endDividerId
+          : null;
+        const signature = `${roundStart}|${isRoundActive}|${currentEndDividerId}|` + messages.map((message) => `${message.id || ""}:${message.type || "chat"}:${message.playerName || ""}:${message.text || ""}`).join("|");
+
+        if (signature === renderedChatSignature) {
+          return;
+        }
+
+        renderedChatSignature = signature;
+        chatMessages.replaceChildren();
+        const appendDivider = (isCurrent) => {
+          const divider = document.createElement("p");
+          divider.className = "chat-round-divider";
+          if (isCurrent) divider.textContent = "Current round";
+          else divider.setAttribute("role", "separator");
+          chatMessages.append(divider);
+        };
+        let needsCurrentDivider = Boolean(roundStart) && !messages.some((message) =>
+          message.type === "round-divider" && message.createdAt === roundStart
+        );
+
+        messages.forEach((message) => {
+          if (message.type === "round-divider") {
+            appendDivider(message.id === currentEndDividerId || (isRoundActive && message.createdAt === roundStart));
+            return;
+          }
+          if (needsCurrentDivider && message.createdAt >= roundStart) {
+            appendDivider(isRoundActive);
+            needsCurrentDivider = false;
+          }
+          const item = document.createElement("p");
+          item.className = message.type === "system" ? "chat-message system-message" : "chat-message";
+          if (message.type === "system") {
+            if (message.id?.startsWith("round-ended-")) item.classList.add("chat-timeout-message");
+            item.textContent = message.text;
+          } else {
+            const name = document.createElement("strong");
+            name.textContent = `${message.playerName}:`;
+            item.append(name, document.createTextNode(` ${message.text}`));
+          }
+          chatMessages.append(item);
+        });
+        if (needsCurrentDivider && isRoundActive) appendDivider(true);
+        if (!isRoundActive && !currentEndDividerId) appendDivider(true);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function getHintRevealOrder(indexes, prompt) {
+        const order = [...indexes];
+        let seed = 0;
+
+        for (const character of String(prompt)) {
+          seed = (seed * 31 + character.charCodeAt(0)) >>> 0;
+        }
+
+        for (let index = order.length - 1; index > 0; index -= 1) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const swapIndex = seed % (index + 1);
+          [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+        }
+
+        return order;
+      }
+
+      function createHint(prompt, elapsedSeconds, roundLengthSeconds) {
+        const letters = String(prompt || "").split("");
+        const indexes = letters.map((character, index) => /[a-z0-9]/i.test(character) ? index : null).filter((index) => index !== null);
+        const hintStartSecondsRemaining = roundLengthSeconds / 2;
+        const secondsRemaining = Math.max(0, roundLengthSeconds - elapsedSeconds);
+        const maxRevealCount = Math.ceil((indexes.length * 2) / 3);
+        const hintProgress = secondsRemaining > hintStartSecondsRemaining
+          ? 0
+          : Math.min(1, (hintStartSecondsRemaining - secondsRemaining + 1) / (hintStartSecondsRemaining + 1));
+        const revealCount = hintProgress > 0 ? Math.max(1, Math.floor(maxRevealCount * hintProgress)) : 0;
+        const revealed = new Set(getHintRevealOrder(indexes, prompt).slice(0, revealCount));
+        return letters.map((character, index) => /[a-z0-9]/i.test(character) ? (revealed.has(index) ? character : "_") : (character === " " ? "   " : character)).join(" ");
+      }
+
+      function calculateGuessPoints(room, guessedAt) {
+        const roundLengthSeconds = getRoundLength(room);
+        const elapsedSeconds = room.roundStartedAt
+          ? Math.max(0, (guessedAt - room.roundStartedAt) / 1000)
+          : roundLengthSeconds;
+        const secondsRemaining = Math.max(0, roundLengthSeconds - elapsedSeconds);
+
+        return window.BlindfoldBrushCalculateGuessPoints
+          ? window.BlindfoldBrushCalculateGuessPoints(secondsRemaining, roundLengthSeconds)
+          : Math.round(25 + (75 * secondsRemaining / roundLengthSeconds));
+      }
+
+      function renderPromptState(room) {
+        const artist = getArtist(room);
+        const isArtist = artist?.id === currentPlayer.id;
+        const prompt = String(room.selectedPrompt || "").trim();
+        const options = getList(room.promptOptions);
+        promptOptions.replaceChildren();
+        promptCard.hidden = false;
+
+        if (room.resultsEndsAt > Date.now() && prompt) {
+          promptLabel.textContent = "Answer";
+          promptHint.textContent = prompt;
+          return;
+        }
+
+        if (!prompt) {
+          promptLabel.textContent = isArtist ? "Choose a word" : `Waiting for ${artist?.nickname || "the artist"} to choose a word...`;
+          promptHint.textContent = "";
+          if (isArtist) {
+            options.forEach((option) => {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "prompt-option";
+              button.textContent = option;
+              button.addEventListener("click", () => choosePrompt(option));
+              promptOptions.append(button);
+            });
+          }
+          return;
+        }
+
+        const elapsed = room.roundStartedAt ? Math.max(0, Math.floor((Date.now() - room.roundStartedAt) / 1000)) : 0;
+        promptLabel.textContent = isArtist ? "Your word" : "Guessing hint";
+        promptHint.textContent = isArtist ? prompt : createHint(prompt, elapsed, getRoundLength(room));
+      }
+
+      function renderRoom(room) {
+        activeRoom = room;
+        document.body.classList.add("is-in-room");
+        mainMenu.hidden = true;
+        gameArea.hidden = false;
+        activeRoomCode.textContent = room.code;
+        renderLeaderboard(room);
+        renderRoundResults(room);
+        renderPromptState(room);
+        renderRoomChat(room);
+        const isArtist = getArtist(room)?.id === currentPlayer.id;
+        const isResultsShowing = Number(room.resultsEndsAt) > Date.now();
+        const isDrawingArtist = isArtist && Boolean(room.selectedPrompt) && !isResultsShowing;
+        if (isDrawingArtist && localDrawingRound !== room.roundStartedAt) {
+          window.BlindfoldBrushDrawing?.prepareRound();
+          window.BlindfoldBrushDrawing?.setRemoteDrawing(room.drawingDataUrl);
+          localDrawingRound = room.roundStartedAt;
+        }
+        const isChoosingWord = isArtist && !room.selectedPrompt && !room.resultsEndsAt;
+        window.BlindfoldBrushDrawing?.setArtistMode(isDrawingArtist, isDrawingArtist || isChoosingWord);
+        if (!isDrawingArtist) {
+          if (!isResultsShowing) localDrawingRound = null;
+          window.BlindfoldBrushDrawing?.setRemoteDrawing(room.roundResult?.drawingDataUrl || room.drawingDataUrl);
+        }
+        guessInput.disabled = false;
+        guessInput.placeholder = isArtist ? "Chat while drawing" : "Type a guess";
+        syncTimer(room);
+      }
+
+      function renderRoundResults(room) {
+        const isVisible = Boolean(room.roundResult && Number(room.resultsEndsAt) > Date.now());
+
+        if (isVisible) {
+          window.clearTimeout(resultsHideTimer);
+          roundResultsOverlay.classList.remove("is-closing");
+          roundResultsOverlay.hidden = false;
+        } else if (!roundResultsOverlay.hidden) {
+          roundResultsOverlay.classList.add("is-closing");
+          window.clearTimeout(resultsHideTimer);
+          resultsHideTimer = window.setTimeout(() => {
+            roundResultsOverlay.hidden = true;
+            roundResultsOverlay.classList.remove("is-closing");
+          }, 240);
+        }
+
+        if (!isVisible) {
+          return;
+        }
+
+        const result = room.roundResult;
+        roundResultsStatus.textContent = result.reason === "all-guessed" ? "Everyone guessed correctly!" : "Time is up!";
+        if (previewResultsEnd !== room.resultsEndsAt) {
+          previewResultsEnd = room.resultsEndsAt;
+          const isDrawer = result.artistId === currentPlayer.id;
+          const localDrawing = isDrawer && localDrawingRound === room.chatRoundStartedAt
+            ? window.BlindfoldBrushDrawing?.getDrawingDataUrl()
+            : null;
+          const drawing = localDrawing || result.drawingDataUrl;
+          roundResultsDrawing.hidden = !drawing;
+          if (drawing) roundResultsDrawing.src = drawing;
+          else roundResultsDrawing.removeAttribute("src");
+        }
+        roundResultsPrompt.textContent = result.prompt;
+        roundResultsList.replaceChildren();
+        const points = getList(room.roundResult.points);
+
+        if (points.length === 0) {
+          const emptyRow = document.createElement("li");
+          emptyRow.className = "round-results-empty";
+          emptyRow.textContent = "No correct guesses this round.";
+          roundResultsList.append(emptyRow);
+          return;
+        }
+
+        points.forEach((entry) => {
+          const row = document.createElement("li");
+          const name = document.createElement("span");
+          const score = document.createElement("strong");
+
+          name.textContent = entry.playerName;
+          score.textContent = `+${entry.points}`;
+          row.append(name, score);
+          roundResultsList.append(row);
+        });
+      }
+
+      function stopTimer() {
+        window.clearInterval(timerId);
+        timerId = null;
+        timerTarget = null;
+      }
+
+      function syncTimer(room) {
+        const target = Number(room.resultsEndsAt || room.allGuessedEndsAt || room.roundEndsAt) || null;
+        if (!target) {
+          stopTimer();
+          timerDisplay.textContent = "--:--";
+          roundStatus.classList.remove("is-low");
+          return;
+        }
+
+        const tick = () => {
+          const now = Date.now();
+          const displayDeadline = room.resultsEndsAt || room.roundEndsAt;
+          const seconds = Math.max(0, Math.ceil((displayDeadline - now) / 1000));
+          timerDisplay.textContent = room.resultsEndsAt ? "00:00" : `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+          roundStatus.classList.toggle("is-low", seconds <= 5);
+          renderPromptState(activeRoom);
+          if (now >= target && !transitionInProgress) {
+            if (room.resultsEndsAt) {
+              advanceTurn(room);
+            } else {
+              beginResults(room);
+            }
+          }
+        };
+
+        if (timerTarget === target && timerId) {
+          tick();
+          return;
+        }
+
+        stopTimer();
+        timerTarget = target;
+        tick();
+        timerId = window.setInterval(tick, 100);
+      }
+
+      async function beginResults(room) {
+        transitionInProgress = true;
+        try {
+          const next = await roomManager.finalizeRound(room.code, resultsLengthSeconds, room.roundStartedAt);
+          if (currentRoomCode === room.code) renderRoom(next);
+        } finally {
+          transitionInProgress = false;
+        }
+      }
+
+      async function advanceTurn(room) {
+        transitionInProgress = true;
+        try {
+          const latestRoom = await roomManager.get(room.code) || room;
+
+          // Only the client that still sees this results phase may advance it.
+          if (Number(latestRoom.resultsEndsAt) !== Number(room.resultsEndsAt)) {
+            if (currentRoomCode === room.code) renderRoom(latestRoom);
+            return;
+          }
+
+          const next = await roomManager.finishResults(latestRoom.code, latestRoom.resultsEndsAt);
+
+          if (currentRoomCode === room.code) renderRoom(next);
+        } finally {
+          transitionInProgress = false;
+        }
+      }
+
+      async function choosePrompt(prompt) {
+        if (!activeRoom || getArtist(activeRoom)?.id !== currentPlayer.id || activeRoom.selectedPrompt || Number(activeRoom.resultsEndsAt) > Date.now()) {
+          return;
+        }
+
+        const { code } = activeRoom;
+        const next = await roomManager.startRound(code, currentPlayer.id, prompt);
+        if (next && currentRoomCode === code) renderRoom(next);
+      }
+
+      async function saveMessage(room, playerName, text, type = "chat") {
+        return roomManager.appendMessage(room.code, { id: `message-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, playerName, text, type, createdAt: Date.now() });
+      }
+
+      function stopListeningToRoom() {
+        stopWatchingRoom?.();
+        stopPresence?.();
+        stopWatchingRoom = null;
+        stopPresence = null;
+      }
+
+      function registerDrawingSync() {
+        window.BlindfoldBrushDrawing?.setDrawingChangeHandler((drawingDataUrl) => {
+          if (!activeRoom?.roundStartedAt || getArtist(activeRoom)?.id !== currentPlayer.id) return;
+
+          const { code, roundStartedAt } = activeRoom;
+          drawingSyncQueue = drawingSyncQueue
+            .catch(() => {})
+            .then(() => {
+              if (currentRoomCode === code) {
+                return roomManager.saveRoundDrawing(code, roundStartedAt, currentPlayer.id, drawingDataUrl);
+              }
+            });
+        });
+      }
+
+      async function enterRoom(room) {
+        stopListeningToRoom();
+        registerDrawingSync();
+        currentRoomCode = room.code;
+        window.localStorage.setItem(currentRoomKey, room.code);
+        showRoomMessage("");
+        renderRoom(room);
+        stopPresence = roomManager.keepPlayerOnline(room.code, currentPlayer.id);
+        stopWatchingRoom = roomManager.watch(room.code, (liveRoom) => {
+          if (!liveRoom) {
+            stopListeningToRoom();
+            showMainMenu();
+            showRoomMessage("This room was closed.");
+            return;
+          }
+          renderRoom(liveRoom);
+        });
+      }
+
+      async function initializeRoom(room) {
+        const liveRoom = await makeLiveRoom(room);
+        await enterRoom(liveRoom);
+      }
+
+      function showMainMenu() {
+        stopTimer();
+        document.body.classList.remove("is-in-room");
+        gameArea.hidden = true;
+        mainMenu.hidden = false;
+        hideJoinRoomPanel();
+        createRoomPanel.hidden = true;
+        activeRoom = null;
+        localDrawingRound = null;
+        previewResultsEnd = null;
+        renderedChatSignature = "";
+        chatMessages.replaceChildren();
+      }
+
+      async function leaveCurrentRoom() {
+        const roomCode = currentRoomCode || window.localStorage.getItem(currentRoomKey);
+        stopListeningToRoom();
+        currentRoomCode = null;
+        window.localStorage.removeItem(currentRoomKey);
+        showMainMenu();
+        if (roomCode) {
+          await roomManager.leave(roomCode, currentPlayer.id);
+        }
+      }
+
+      chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!activeRoom) return;
+        const text = guessInput.value.trim();
+        if (!text) return;
+        const isArtist = getArtist(activeRoom)?.id === currentPlayer.id;
+        const correctGuessers = getList(activeRoom.correctGuessers);
+
+        if (!isArtist && correctGuessers.includes(currentPlayer.id)) {
+          guessInput.value = "";
+          return;
+        }
+
+        guessInput.value = "";
+        const isCorrect = !isArtist && activeRoom.selectedPrompt && text.toLowerCase() === activeRoom.selectedPrompt.toLowerCase();
+
+        if (isCorrect) {
+          const guessedAt = Date.now();
+          const guessPoints = calculateGuessPoints(activeRoom, guessedAt);
+          const { code, roundStartedAt } = activeRoom;
+          const next = await roomManager.recordCorrectGuess(code, {
+            roundStartedAt,
+            guessedAt,
+            playerId: currentPlayer.id,
+            playerName: currentPlayer.nickname,
+            guessPoints,
+            artistPoints: artistPointsPerCorrectGuess,
+          });
+          if (currentRoomCode === code) renderRoom(next);
+          return;
+        }
+
+        const next = await saveMessage(activeRoom, currentPlayer.nickname, text);
+        if (next && currentRoomCode === next.code) renderRoom(next);
+      });
+
+      if (!roomApi) {
+        showRoomMessage("Room code helpers are not loaded yet.");
+      } else {
+        try {
+          roomManager = new roomApi.BlindfoldBrushRoomManager();
+          currentPlayer = createLocalPlayer();
+          nicknameInput.value = currentPlayer.nickname;
+          roomCodeInput.addEventListener("input", () => { roomCodeInput.value = roomApi.normalizeRoomCode(roomCodeInput.value); });
+
+          roomApi.ROUND_LENGTH_OPTIONS.forEach((seconds) => {
+            const option = document.createElement("button");
+            option.type = "button";
+            option.textContent = `${seconds}s`;
+            option.setAttribute("aria-label", `Create room with ${seconds} seconds per round`);
+            option.addEventListener("click", async () => {
+              showRoomMessage("");
+              setButtonsBusy(true);
+              try {
+                await initializeRoom(await roomManager.create(getCurrentPlayer(), seconds));
+              } catch (error) {
+                showRoomMessage(error.message);
+              } finally {
+                setButtonsBusy(false);
+                if (!mainMenu.hidden) option.focus();
+              }
+            });
+            roundLengthOptions.append(option);
+          });
+          createRoomButton.addEventListener("click", () => {
+            mainMenu.classList.add("is-joining");
+            createRoomPanel.hidden = false;
+            showRoomMessage("");
+            roundLengthOptions.querySelector("button").focus();
+          });
+          joinRoomButton.addEventListener("click", showJoinRoomPanel);
+          confirmJoinRoomButton.addEventListener("click", async () => {
+            const code = roomApi.normalizeRoomCode(roomCodeInput.value);
+            if (code.length !== roomApi.ROOM_CODE_LENGTH) { showRoomMessage("Enter a four-letter room code."); return; }
+            setButtonsBusy(true);
+            try { await initializeRoom(await roomManager.join(code, getCurrentPlayer())); } catch (error) { showRoomMessage(error.message); } finally { setButtonsBusy(false); }
+          });
+          cancelJoinRoomButton.addEventListener("click", () => { hideJoinRoomPanel(); showRoomMessage(""); });
+          roomCodeInput.addEventListener("keydown", (event) => { if (event.key === "Enter") confirmJoinRoomButton.click(); });
+          leaveRoomButton.addEventListener("click", leaveCurrentRoom);
+          copyRoomCodeButton.addEventListener("click", copyRoomCode);
+        } catch (error) {
+          showRoomMessage(error.message);
+        }
+      }
+    </script>
+
+    <script src="drawing.js"></script>
+  </body>
+</html>

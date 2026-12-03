@@ -67,7 +67,7 @@
       margin: 0;
       max-width: 720px;
       font-size: clamp(2.05rem, 4vw, 3.75rem);
-      line-height: 1.02;
+      line-height: 1.14;
       letter-spacing: 0;
       font-family: Georgia, "Times New Roman", serif;
       font-weight: 700;
@@ -75,6 +75,10 @@
 
     .headline-line {
       white-space: nowrap;
+    }
+
+    header .eyebrow {
+      margin-bottom: 20px;
     }
 
     .site-corner {
@@ -638,7 +642,7 @@
         <p class="eyebrow">MLee Portfolio</p>
         <h1><span class="headline-line">Projects that solve</span><br><span class="headline-line">real problems and</span><br><span class="headline-line">make life better.</span></h1>
       </div>
-      <div class="site-corner">5 projects • live previews</div>
+      <div class="site-corner"></div>
     </header>
 
     <nav class="nav" id="nav" aria-label="Project navigation"></nav>
@@ -676,6 +680,26 @@
     window.scrollTo(0, 0);
 
     const projects = [
+      {
+        id: "blindfold-brush",
+        name: "Blindfold Brush",
+        repo: "blindfold_brush",
+        type: "Multiplayer drawing game",
+        accent: "#db2777",
+        label: "Multiplayer drawing game",
+        live: "assets/previews/blindfold_brush/index.html",
+        code: "https://github.com/MLee12345/blindfold_brush",
+        screenshots: [
+          { src: "assets/screenshots/blindfold-brush-drawing.png", alt: "Blindfold Brush artist view with a blank grid and drawing tools" },
+          { src: "assets/screenshots/blindfold-brush-prompt.png", alt: "Blindfold Brush prompt selection before a round" },
+          { src: "assets/screenshots/blindfold-brush-create.png", alt: "Blindfold Brush room setup with round timer options" },
+          { src: "assets/screenshots/blindfold-brush-join.png", alt: "Blindfold Brush join screen with a room code field" }
+        ],
+        problem: "Drawing games can favor confident artists, making it harder for everyone to feel comfortable taking a turn.",
+        solution: "Blindfold Brush gives friends private rooms where they take turns drawing secret prompts and guessing in live chat against a timer.",
+        proud: "The artist draws on a blank grid while everyone else can see the strokes. When time runs out or everyone guesses, the finished drawing is revealed.",
+        features: ["private rooms", "hidden strokes", "live guesses", "round scoring"]
+      },
       {
         id: "finish-fast",
         name: "FinishFast",
@@ -816,6 +840,7 @@
     }
 
     function render() {
+      document.querySelector(".site-corner").textContent = `${projects.length} projects • live previews`;
       const nav = document.getElementById("nav");
       const mount = document.getElementById("projects");
 
