@@ -4,10 +4,8 @@
 //
 // index.html loads the Firebase browser scripts (CDN) before this file.
 
-// 1. Paste your Firebase project settings here
-//    (Firebase console > Project settings > Your apps > Web app).
+// This preview uses Realtime Database without Firebase Auth. It does not need an API key.
 const firebaseConfig = {
-  apiKey: "AIzaSyB3GcdP_MuWh1X9j1CxuPeBk_4fDQFZe0M",
   authDomain: "blindfold-brush.firebaseapp.com",
   databaseURL: "https://blindfold-brush-default-rtdb.firebaseio.com/",
   projectId: "blindfold-brush",
