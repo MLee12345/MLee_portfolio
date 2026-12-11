@@ -140,7 +140,7 @@
     .project-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
-      min-height: 430px;
+      min-height: 460px;
     }
     .project-copy {
       padding: clamp(22px, 4vw, 42px);
@@ -162,6 +162,7 @@
       white-space: nowrap;
     }
     .project.long-title h2 { white-space: normal; }
+    .project.compact-title h2 { font-size: clamp(1.25rem, 3vw, 3.2rem); }
     .type {
       margin: 0 0 16px;
       color: var(--accent);
@@ -199,39 +200,97 @@
     }
     .preview {
       background: var(--surface-soft);
-      min-height: 430px;
+      min-height: 460px;
       padding: 24px;
       display: grid;
       align-content: center;
     }
-    .preview-card {
-      min-height: 360px;
+    .screenshot-carousel {
+      height: 360px;
       border: 1px solid #bcb5a8;
       border-radius: 8px;
+      overflow: hidden;
       background: #fff;
       box-shadow: 0 14px 34px rgba(35, 32, 26, 0.18);
       display: grid;
-      place-items: center;
-      align-content: center;
-      gap: 14px;
-      padding: 26px;
-      text-align: center;
+      grid-template-rows: 1fr auto;
+      position: relative;
     }
-    .preview-card img {
+    .screenshot-carousel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: #fff;
+      border-bottom: 1px solid rgba(31, 33, 29, 0.08);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(31, 33, 29, 0.24);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 2;
+      box-shadow: 0 8px 20px rgba(35, 32, 26, 0.16);
+    }
+    .carousel-arrow:hover,
+    .carousel-arrow:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent), transparent 72%);
+      outline-offset: 2px;
+    }
+    .carousel-arrow.prev { left: 12px; }
+    .carousel-arrow.next { right: 12px; }
+    .shot-track {
+      display: flex;
+      overflow: hidden;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .shot-track::-webkit-scrollbar { display: none; }
+    .shot {
+      flex: 0 0 100%;
+      min-width: 100%;
+      scroll-snap-align: start;
+      background: #fff;
+    }
+    .shot img {
       display: block;
       width: 100%;
-      height: 312px;
+      height: 315px;
       object-fit: cover;
       object-position: top left;
-      border-radius: 4px;
     }
-    .preview-card strong {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(1.8rem, 4vw, 3.5rem);
-      line-height: 1;
+    .shot-dots {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: #f7f3eb;
+      border-top: 1px solid #d7d0c0;
     }
-    .preview-card span { color: var(--muted); font-size: 0.86rem; }
-    .folder-mark { font-size: 4rem; line-height: 1; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.35;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+    .dot.is-active { opacity: 1; transform: scale(1.25); }
     .site-footer {
       padding: 36px 0 48px;
       color: rgba(103, 109, 97, 0.72);
@@ -243,7 +302,7 @@
     @media (max-width: 900px) {
       .project-grid { grid-template-columns: minmax(0, 1fr); }
       .project-copy { border-right: 0; border-bottom: 1px solid var(--line); }
-      .preview, .preview-card { min-height: 0; }
+      .preview, .screenshot-carousel { min-height: 0; }
       .preview { padding: 18px; }
     }
     @media (max-width: 620px) {
@@ -252,7 +311,8 @@
       .site-corner { position: static; width: fit-content; }
       .headline-line { white-space: normal; }
       .project-toolbar { position: static; padding: 14px 14px 0; justify-content: flex-end; }
-      .preview-card img { height: 201px; }
+      .screenshot-carousel { height: 245px; }
+      .shot img { height: 201px; }
     }
   </style>
 </head>
@@ -261,7 +321,7 @@
     <header id="top">
       <div>
         <p class="eyebrow"><a class="brand-link" href="extended.html" aria-label="Open the extended MLee portfolio">MLee</a> Portfolio</p>
-        <h1><span class="headline-line">Projects that solve</span><br><span class="headline-line">real problems and</span><br><span class="headline-line">make life better.</span> <span class="headline-line">(extended)</span></h1>
+        <h1><span class="headline-line">Projects that solve</span><br><span class="headline-line">real problems and</span><br><span class="headline-line">make life better.</span><br><span class="headline-line">(extended)</span></h1>
       </div>
       <div class="site-corner">14 projects • extended portfolio</div>
     </header>
@@ -278,7 +338,7 @@
     const projects = [
       {
         id: "mla-generator",
-        name: "MLA_generator",
+        name: "MLA Generator",
         image: "assets/screenshots/mla-generator.png",
         label: "Citation tool",
         accent: "#7c5cff",
@@ -313,7 +373,8 @@
       },
       {
         id: "word-duplicates",
-        name: "word_duplicates",
+        name: "Duplicate Word Finder",
+        compactTitle: true,
         image: "assets/screenshots/word-duplicates.png",
         label: "Writing utility",
         accent: "#c8583d",
@@ -336,7 +397,7 @@
       },
       {
         id: "track-splits",
-        name: "track_splits",
+        name: "TrackSplits",
         image: "assets/screenshots/track-splits.png",
         label: "Running tracker",
         accent: "#0f766e",
@@ -359,8 +420,8 @@
       },
       {
         id: "memory-match-nate-and-friends",
-        name: "memory-match-NateAndFriends",
-        displayName: "Memory Match / Nate and Friends",
+        name: "Memory Match",
+        titleLines: ["Memory Match", "Nate and Friends"],
         longTitle: true,
         image: "assets/screenshots/memory-match-nate-and-friends.png",
         label: "Memory game",
@@ -368,7 +429,7 @@
         code: "https://github.com/MLee12345/memory-match-NateAndFriends",
         problem: "A familiar memory-game format can become more personal and social when it is built around recognizable people and faces.",
         solution: "memory-match-NateAndFriends explores a friendly matching-game experience with a personal cast of characters.",
-        proud: "The project gives a classic game loop a more personal, relationship-centered point of view."
+        proud: "The project gives a classic game loop a more personal, relationship-centered point of view. Created with Sophia Jia and Nate Lee."
       },
       {
         id: "blindfold-brush",
@@ -380,7 +441,7 @@
         image: "assets/screenshots/blindfold-brush-drawing.png",
         problem: "In skribbl.io, guessing can be more fun than drawing. We wanted the artist’s turn to feel just as playful and unpredictable.",
         solution: "Blindfold Brush hides the strokes from the artist while everyone else can see them and guess.",
-        proud: "Friends can join the same room using a code and see drawings, guesses, and scores update in real time."
+        proud: "Friends can join the same room using a code and see drawings, guesses, and scores update in real time. Created with Sophia Jia and Nate Lee."
       },
       {
         id: "route-us",
@@ -396,7 +457,7 @@
       },
       {
         id: "mlee-portfolio",
-        name: "MLee_portfolio",
+        name: "MLee Portfolio",
         image: "assets/screenshots/mlee-portfolio.png",
         label: "Portfolio site",
         accent: "#477463",
@@ -430,16 +491,40 @@
       },
       {
         id: "le-chosen-one",
-        name: "le_chosen_one",
+        name: "le chosen one",
         image: "assets/screenshots/le-chosen-one.png",
         label: "Name picker",
         accent: "#a9732b",
         code: "https://github.com/MLee12345/le_chosen_one",
         problem: "Groups often need a simple, fair way to choose one person from a list of names.",
-        solution: "le_chosen_one turns a list of names into a colorful, interactive wheel that selects one name when it spins.",
+        solution: "le chosen one turns a list of names into a colorful, interactive wheel that selects one name when it spins.",
         proud: "The wheel makes a tiny decision feel playful while keeping the input, spin, and winner flow easy to understand."
       }
     ];
+
+    const screenshotSets = {
+      "mla-generator": ["mla-generator.png", "mla-generator-2.png", "mla-generator-3.png", "mla-generator-4.png"],
+      "dopamine-live": ["dopamine-live-discover.png", "dopamine-live-seats.png", "dopamine-live-checkout.png", "dopamine-live-stage.png"],
+      "gsifter": ["gsifter-sidebar-suggestions.png", "gsifter-sidebar-chat.png", "gsifter-sidebar-rule.png", "gsifter-sidebar-settings.png"],
+      "word-duplicates": ["word-duplicates.png", "word-duplicates-2.png", "word-duplicates-3.png", "word-duplicates-4.png"],
+      "finish-fast": ["finish-fast-budget.png", "finish-fast-overrun-options.png", "finish-fast-focus.png", "finish-fast-checkin.png"],
+      "track-splits": ["track-splits.png", "track-splits-2.png", "track-splits-3.png", "track-splits-4.png"],
+      "face-recall": ["face-recall-game.png", "face-recall-match.png", "face-recall-decks.png", "face-recall-leaderboard.png"],
+      "memory-match-nate-and-friends": ["memory-match-nate-and-friends.png", "memory-match-nate-and-friends-2.png", "memory-match-nate-and-friends-3.png", "memory-match-nate-and-friends-4.png"],
+      "blindfold-brush": ["blindfold-brush-drawing.png", "blindfold-brush-prompt.png", "blindfold-brush-create.png", "blindfold-brush-join.png"],
+      "route-us": ["route-us-dashboard.png", "route-us-group.png", "route-us-edit.png", "route-us-profile.png"],
+      "mlee-portfolio": ["mlee-portfolio.png", "mlee-portfolio-2.png", "mlee-portfolio-3.png", "mlee-portfolio-4.png"],
+      "bpmrun": ["bpmrun.png", "bpmrun-2.png", "bpmrun-3.png", "bpmrun-4.png"],
+      "toppl": ["toppl.png", "toppl-2.png", "toppl-3.png", "toppl-4.png"],
+      "le-chosen-one": ["le-chosen-one.png", "le-chosen-one-2.png", "le-chosen-one-3.png", "le-chosen-one-4.png"]
+    };
+
+    projects.forEach(project => {
+      project.screenshots = screenshotSets[project.id].map((file, index) => ({
+        src: `assets/screenshots/${file}`,
+        alt: `${project.name} project screenshot ${index + 1}`
+      }));
+    });
 
     function githubIcon() {
       return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.1.79-.25.79-.56v-2.02c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.27-5.23-5.67 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18.92-.26 1.9-.38 2.87-.39.98 0 1.96.13 2.88.39 2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.66.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>';
@@ -450,10 +535,22 @@
     }
 
     function previewMarkup(project) {
-      if (project.image) {
-        return `<div class="preview-card"><img src="${project.image}" alt="${project.name} project preview"></div>`;
-      }
-      return `<div class="preview-card"><div class="folder-mark" aria-hidden="true">▰</div><strong>${project.name}</strong><span>Project folder in the MLee collection</span></div>`;
+      const screenshots = project.screenshots || [{ src: project.image, alt: `${project.name} project preview` }];
+      return `
+        <div class="screenshot-carousel" data-carousel="${project.id}" aria-label="${project.name} screenshots" tabindex="0">
+          <button class="carousel-arrow prev" type="button" aria-label="Previous ${project.name} screenshot">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+          </button>
+          <div class="shot-track">
+            ${screenshots.map(shot => `<figure class="shot"><img src="${shot.src}" alt="${shot.alt}"></figure>`).join("")}
+          </div>
+          <button class="carousel-arrow next" type="button" aria-label="Next ${project.name} screenshot">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+          <div class="shot-dots" aria-label="${project.name} screenshot pages">
+            ${screenshots.map((_, imageIndex) => `<button class="dot ${imageIndex === 0 ? "is-active" : ""}" type="button" data-slide="${imageIndex}" aria-label="Show screenshot ${imageIndex + 1}"></button>`).join("")}
+          </div>
+        </div>`;
     }
 
     const nav = document.getElementById("nav");
@@ -461,7 +558,7 @@
 
     nav.innerHTML = projects.map(project => `<a href="#${project.id}"><strong>${project.name}</strong><small>${project.label}</small></a>`).join("");
     mount.innerHTML = projects.map(project => `
-      <article class="project ${project.longTitle ? "long-title" : ""}" id="${project.id}" style="--accent:${project.accent}">
+      <article class="project ${project.longTitle ? "long-title" : ""} ${project.compactTitle ? "compact-title" : ""}" id="${project.id}" style="--accent:${project.accent}">
         <div class="project-toolbar">
           ${project.live ? `<a class="mini-link" href="${project.live}" ${project.live === "index.html" ? "" : "target=\"_blank\" rel=\"noreferrer\""}>Open project ${arrowIcon()}</a>` : ""}
         </div>
@@ -470,7 +567,7 @@
             <div class="project-top">
               <div>
                 <p class="type">${project.label}</p>
-                <h2>${project.displayName || project.name}</h2>
+                <h2>${project.titleLines ? project.titleLines.join("<br>") : project.name}</h2>
               </div>
               <div class="details">
                 <div class="detail"><h3>Problem</h3><p>${project.problem}</p></div>
@@ -497,6 +594,35 @@
         window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
         history.replaceState(null, "", link.getAttribute("href"));
       });
+    });
+
+    document.querySelectorAll(".screenshot-carousel").forEach(carousel => {
+      const track = carousel.querySelector(".shot-track");
+      const dots = Array.from(carousel.querySelectorAll(".dot"));
+      const prev = carousel.querySelector(".carousel-arrow.prev");
+      const next = carousel.querySelector(".carousel-arrow.next");
+      let activeSlide = 0;
+      const updateDots = () => dots.forEach((dot, index) => dot.classList.toggle("is-active", index === activeSlide));
+      const goToSlide = index => {
+        activeSlide = (index + dots.length) % dots.length;
+        track.scrollTo({ left: activeSlide * track.clientWidth, behavior: "smooth" });
+        updateDots();
+      };
+      dots.forEach((dot, index) => dot.addEventListener("click", () => goToSlide(index)));
+      prev.addEventListener("click", () => goToSlide(activeSlide - 1));
+      next.addEventListener("click", () => goToSlide(activeSlide + 1));
+      carousel.addEventListener("keydown", event => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          goToSlide(activeSlide - 1);
+        }
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          goToSlide(activeSlide + 1);
+        }
+      });
+      updateDots();
+      track.scrollTo({ left: 0, behavior: "auto" });
     });
   </script>
 </body>

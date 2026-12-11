@@ -724,7 +724,7 @@
         ],
         problem: "In skribbl.io, guessing can be more fun than drawing. We wanted the artist’s turn to feel just as playful and unpredictable.",
         solution: "Blindfold Brush hides the strokes from the artist while everyone else can see them and guess. The artist gets to see what they drew at the end of the round.",
-        proud: "Friends can join the same room from separate computers using a room code and see drawings, guesses, and scores update in real time.",
+        proud: "Friends can join the same room from separate computers using a room code and see drawings, guesses, and scores update in real time. Created with Sophia Jia and Nate Lee.",
         features: ["private rooms", "hidden strokes", "live guesses", "round scoring"]
       },
       {
@@ -811,6 +811,27 @@
         features: ["face cards", "theme controls", "drawer nav", "profile flow"]
       },
       {
+        id: "memory-match-nate-and-friends",
+        name: "Memory Match",
+        titleLines: ["Memory Match", "Nate and Friends"],
+        repo: "memory-match-NateAndFriends",
+        type: "Memory game",
+        accent: "#d97706",
+        label: "Memory game",
+        live: "assets/screenshots/memory-match-nate-and-friends.png",
+        code: "https://github.com/MLee12345/memory-match-NateAndFriends",
+        screenshots: [
+          { src: "assets/screenshots/memory-match-nate-and-friends.png", alt: "Memory Match game board" },
+          { src: "assets/screenshots/memory-match-nate-and-friends-2.png", alt: "Memory Match responsive game board" },
+          { src: "assets/screenshots/memory-match-nate-and-friends-3.png", alt: "Memory Match narrow game board" },
+          { src: "assets/screenshots/memory-match-nate-and-friends-4.png", alt: "Memory Match mobile game board" }
+        ],
+        problem: "A familiar memory-game format can become more personal and social when it is built around recognizable people and faces.",
+        solution: "Memory Match explores a friendly matching-game experience with a personal cast of characters.",
+        proud: "The project gives a classic game loop a more personal, relationship-centered point of view. Created with Sophia Jia and Nate Lee.",
+        features: ["matching cards", "personal deck", "game levels", "move counter"]
+      },
+      {
         id: "route-us",
         name: "RouteUs",
         repo: "route_us",
@@ -840,7 +861,10 @@
         live: "assets/screenshots/toppl.png",
         code: "https://github.com/MLee12345/toppl",
         screenshots: [
-          { src: "assets/screenshots/toppl.png", alt: "Toppl wooden tower stacking game" }
+          { src: "assets/screenshots/toppl.png", alt: "Toppl wooden tower stacking game" },
+          { src: "assets/screenshots/toppl-2.png", alt: "Toppl responsive wooden tower stacking game" },
+          { src: "assets/screenshots/toppl-3.png", alt: "Toppl narrow wooden tower stacking game" },
+          { src: "assets/screenshots/toppl-4.png", alt: "Toppl mobile wooden tower stacking game" }
         ],
         problem: "Tower games are easy to understand, but they become more compelling when the interface makes every move feel deliberate.",
         solution: "Toppl turns Jenga into an online game with solo, multiplayer, and daily-tower modes around a shared wooden tower.",
@@ -900,7 +924,7 @@
               <div class="project-top">
                 <div>
                   <p class="type">${project.type}</p>
-                  <h2>${project.name}</h2>
+                  <h2>${project.titleLines ? project.titleLines.join("<br>") : project.name}</h2>
                 </div>
                 <div class="details">
                   <div class="detail">
