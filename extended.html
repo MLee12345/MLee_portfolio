@@ -47,13 +47,6 @@
     .brand-link {
       color: inherit;
       text-decoration: none;
-      border-bottom: 2px solid transparent;
-    }
-    .brand-link:hover,
-    .brand-link:focus-visible {
-      color: var(--ink);
-      border-bottom-color: currentColor;
-      outline: none;
     }
     h1 {
       margin: 0;
@@ -162,10 +155,13 @@
       margin: 0;
       overflow-wrap: anywhere;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(2.5rem, 5vw, 5.8rem);
+      font-size: clamp(1.55rem, 4vw, 4.2rem);
       line-height: 0.94;
       font-weight: 700;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
     }
+    .project.long-title h2 { white-space: normal; }
     .type {
       margin: 0 0 16px;
       color: var(--accent);
@@ -283,6 +279,7 @@
       {
         id: "mla-generator",
         name: "MLA_generator",
+        image: "assets/screenshots/mla-generator.png",
         label: "Citation tool",
         accent: "#7c5cff",
         code: "https://github.com/MLee12345/MLA_generator",
@@ -317,6 +314,7 @@
       {
         id: "word-duplicates",
         name: "word_duplicates",
+        image: "assets/screenshots/word-duplicates.png",
         label: "Writing utility",
         accent: "#c8583d",
         code: "https://github.com/MLee12345/word_duplicates",
@@ -339,6 +337,7 @@
       {
         id: "track-splits",
         name: "track_splits",
+        image: "assets/screenshots/track-splits.png",
         label: "Running tracker",
         accent: "#0f766e",
         code: "https://github.com/MLee12345/track_splits",
@@ -361,6 +360,9 @@
       {
         id: "memory-match-nate-and-friends",
         name: "memory-match-NateAndFriends",
+        displayName: "Memory Match / Nate and Friends",
+        longTitle: true,
+        image: "assets/screenshots/memory-match-nate-and-friends.png",
         label: "Memory game",
         accent: "#d97706",
         code: "https://github.com/MLee12345/memory-match-NateAndFriends",
@@ -395,6 +397,7 @@
       {
         id: "mlee-portfolio",
         name: "MLee_portfolio",
+        image: "assets/screenshots/mlee-portfolio.png",
         label: "Portfolio site",
         accent: "#477463",
         code: "https://github.com/MLee12345/MLee_portfolio",
@@ -406,6 +409,7 @@
       {
         id: "bpmrun",
         name: "bpmrun",
+        image: "assets/screenshots/bpmrun.png",
         label: "Music and running tool",
         accent: "#db2777",
         code: "https://github.com/MLee12345/bpmrun",
@@ -416,22 +420,24 @@
       {
         id: "toppl",
         name: "toppl",
-        label: "Interactive project",
+        image: "assets/screenshots/toppl.png",
+        label: "Jenga game",
         accent: "#9333ea",
         code: "https://github.com/MLee12345/toppl",
-        problem: "Small interactive ideas are easier to understand when the interface gives them room to be explored.",
-        solution: "toppl is presented as a focused project with a compact interaction model and a clear visual identity.",
-        proud: "The project shows how a small idea can still have a distinct product surface."
+        problem: "Tower games are easy to understand, but they become more compelling when the interface makes every move feel deliberate.",
+        solution: "toppl turns Jenga into an online game with solo, multiplayer, and daily-tower modes around a shared wooden tower.",
+        proud: "The 3D tower and stability-focused play area make the physical game feel immediate in a browser."
       },
       {
         id: "le-chosen-one",
         name: "le_chosen_one",
-        label: "Interactive project",
+        image: "assets/screenshots/le-chosen-one.png",
+        label: "Name picker",
         accent: "#a9732b",
         code: "https://github.com/MLee12345/le_chosen_one",
-        problem: "A project can create a stronger first impression when its central idea is immediately visible and easy to enter.",
-        solution: "le_chosen_one explores a self-contained experience built around a clear central concept.",
-        proud: "It adds another distinct experiment to the collection while keeping the project premise focused."
+        problem: "Groups often need a simple, fair way to choose one person from a list of names.",
+        solution: "le_chosen_one turns a list of names into a colorful, interactive wheel that selects one name when it spins.",
+        proud: "The wheel makes a tiny decision feel playful while keeping the input, spin, and winner flow easy to understand."
       }
     ];
 
@@ -455,7 +461,7 @@
 
     nav.innerHTML = projects.map(project => `<a href="#${project.id}"><strong>${project.name}</strong><small>${project.label}</small></a>`).join("");
     mount.innerHTML = projects.map(project => `
-      <article class="project" id="${project.id}" style="--accent:${project.accent}">
+      <article class="project ${project.longTitle ? "long-title" : ""}" id="${project.id}" style="--accent:${project.accent}">
         <div class="project-toolbar">
           ${project.live ? `<a class="mini-link" href="${project.live}" ${project.live === "index.html" ? "" : "target=\"_blank\" rel=\"noreferrer\""}>Open project ${arrowIcon()}</a>` : ""}
         </div>
@@ -464,7 +470,7 @@
             <div class="project-top">
               <div>
                 <p class="type">${project.label}</p>
-                <h2>${project.name}</h2>
+                <h2>${project.displayName || project.name}</h2>
               </div>
               <div class="details">
                 <div class="detail"><h3>Problem</h3><p>${project.problem}</p></div>

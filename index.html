@@ -89,15 +89,6 @@
     .brand-link {
       color: inherit;
       text-decoration: none;
-      border-bottom: 2px solid transparent;
-      transition: border-color 160ms ease, color 160ms ease;
-    }
-
-    .brand-link:hover,
-    .brand-link:focus-visible {
-      color: var(--ink);
-      border-bottom-color: currentColor;
-      outline: none;
     }
 
     .site-corner {
@@ -274,9 +265,10 @@
       margin: 0;
       overflow-wrap: anywhere;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(2.5rem, 5vw, 5.8rem);
+      font-size: clamp(2rem, 4vw, 4.75rem);
       line-height: 0.94;
       letter-spacing: 0;
+      white-space: nowrap;
     }
 
     .type {
@@ -837,6 +829,23 @@
         solution: "RouteUs gives families shared groups with join codes, profiles, availability editing, driver/rider views, week schedules, and group chat.",
         proud: "The group page combines the practical pieces in one place: schedule, members, rider details, destination notes, and chat.",
         features: ["group codes", "week schedule", "driver roles", "group chat"]
+      },
+      {
+        id: "toppl",
+        name: "Toppl",
+        repo: "toppl",
+        type: "Jenga game",
+        accent: "#8b4c28",
+        label: "Jenga game",
+        live: "assets/screenshots/toppl.png",
+        code: "https://github.com/MLee12345/toppl",
+        screenshots: [
+          { src: "assets/screenshots/toppl.png", alt: "Toppl wooden tower stacking game" }
+        ],
+        problem: "Tower games are easy to understand, but they become more compelling when the interface makes every move feel deliberate.",
+        solution: "Toppl turns Jenga into an online game with solo, multiplayer, and daily-tower modes around a shared wooden tower.",
+        proud: "The 3D tower and stability-focused play area make the physical game feel immediate in a browser.",
+        features: ["wooden tower", "solo mode", "multiplayer", "daily tower"]
       }
     ];
 
